@@ -30,50 +30,97 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   //6. implementasi fungsi signOut
   void signOut() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isSignedIn', false);
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isSignedIn', false);
 
-    //await prefs.remove('username');
-    //await prefs.remove('name');
+  if (!mounted) return;
 
-    setState(() {
-      isSignedIn = !isSignedIn;
-      userName = '';
-      fullName = '';
-    });
+  setState(() {
+    isSignedIn = false;
+    userName = '';
+    fullName = '';
+  });
+}
+
+  // void _checkSignInStatus() async {
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   setState(() {
+  //     isSignedIn = prefs.getBool("isSignedIn") ?? false;
+  //   });
+  // }
+
+  // void _identitas() async {
+
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   setState(() {
+  //     fullName = prefs.getString("fullname") ?? "";
+  //     userName = prefs.getString("username") ?? "";
+  //   });
+
+
+Future<void> _loadProfile() async {
+  SharedPreferences prefs =
+      await SharedPreferences.getInstance();
+
+  bool signedIn = prefs.getBool('isSignedIn') ?? false;
+
+  String name = '';
+  String username = '';
+
+  if (signedIn) {
+    String encryptedName = prefs.getString('fullname') ?? '';
+    String encryptedUsername = prefs.getString('username') ?? '';
+    String keyString = prefs.getString('key') ?? '';
+    String ivString = prefs.getString('iv') ?? '';
+
+    try {
+      if (encryptedName.isNotEmpty &&
+          encryptedUsername.isNotEmpty &&
+          keyString.isNotEmpty &&
+          ivString.isNotEmpty) {
+        final key = encrypt.Key.fromBase64(keyString);
+        final iv = encrypt.IV.fromBase64(ivString);
+
+        final encrypter = encrypt.Encrypter(
+          encrypt.AES(key),
+        );
+
+        name = encrypter.decrypt64(encryptedName, iv: iv);
+        username = encrypter.decrypt64(encryptedUsername, iv: iv);
+      } else {
+        signedIn = false;
+      }
+    } catch (e) {
+      signedIn = false;
+      name = '';
+      username = '';
+    }
   }
 
-  void _checkSignInStatus() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      isSignedIn = prefs.getBool("isSignedIn") ?? false;
-    });
-  }
+  if (!mounted) return;
 
-  void _identitas() async {
+  setState(() {
+    isSignedIn = signedIn;
+    fullName = name;
+    userName = username;
+  });
+}
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      fullName = prefs.getString("fullname") ?? "";
-      userName = prefs.getString("username") ?? "";
-    });
-    final keyString = prefs.getString('key') ?? '';
-    final ivString = prefs.getString('iv') ?? '';
-    final encrypt.Key key = encrypt.Key.fromBase64(keyString);
-    final iv = encrypt.IV.fromBase64(ivString);
+  //   final keyString = prefs.getString('key') ?? '';
+  //   final ivString = prefs.getString('iv') ?? '';
+  //   final encrypt.Key key = encrypt.Key.fromBase64(keyString);
+  //   final iv = encrypt.IV.fromBase64(ivString);
 
-    final encrypter = encrypt.Encrypter(encrypt.AES(key));
-    fullName = encrypter.decrypt64(fullName, iv: iv);
-    userName = encrypter.decrypt64(userName, iv: iv);
-  }
+  //   final encrypter = encrypt.Encrypter(encrypt.AES(key));
+  //   fullName = encrypter.decrypt64(fullName, iv: iv);
+  //   userName = encrypter.decrypt64(userName, iv: iv);
+  // }
 
   @override
-  void initState() {
-    _checkSignInStatus();
-    _identitas();
-
-    super.initState();
-  }
+void initState() {
+  super.initState();
+  _loadProfile();
+}
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: CircleAvatar(
                             radius: 50,
                             backgroundImage: AssetImage(
-                              'assets/placeholder_image.png',
+                              'images/placeholder_image.png',
                             ),
                           ),
                         ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'favorite_screen.dart';
 import 'home_screen.dart';
+import 'profile_screen.dart';
+import 'search_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -16,7 +18,9 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> _children = [
     const HomeScreen(),
+    const SearchScreen(),
     const FavoriteScreen(),
+    const ProfileScreen(),
   ];
 
   @override
