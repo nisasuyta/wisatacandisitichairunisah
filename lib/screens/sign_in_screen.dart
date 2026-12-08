@@ -25,6 +25,9 @@ class _SignInScreenState extends State<SignInScreen> {
     final encryptedPassword = sharedPreferences.getString('password') ?? '';
     final keyString = sharedPreferences.getString('key') ?? '';
     final ivString = sharedPreferences.getString('iv') ?? '';
+    print('Key tersedia: ${keyString.isNotEmpty}');
+    print('Panjang key: ${keyString.length}');
+    print('IV tersedia: ${ivString.isNotEmpty}');
 
     final encrypt.Key key = encrypt.Key.fromBase64(keyString);
     final iv = encrypt.IV.fromBase64(ivString);

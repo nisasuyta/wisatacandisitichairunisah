@@ -49,11 +49,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
       final encryptedPassword = encrypter.encrypt(password, iv: iv);
 
       // Simpan data pengguna di SharedPreferences
-      prefs.setString('fullname', encryptedName.base64);
-      prefs.setString('username', encryptedUsername.base64);
-      prefs.setString('password', encryptedPassword.base64);
-      prefs.setString('key', key.base64);
-      prefs.setString('iv', iv.base64);
+      await prefs.setString('fullname', encryptedName.base64);
+      await prefs.setString('username', encryptedUsername.base64);
+      await prefs.setString('password', encryptedPassword.base64);
+      await prefs.setString('key', key.base64);
+      await prefs.setString('iv', iv.base64);
     }
 
     // Buat navigasi ke SignInScreen
